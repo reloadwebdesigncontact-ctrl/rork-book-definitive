@@ -1,4 +1,5 @@
-﻿import { Image } from "expo-image";
+﻿import { GLASS, GLASS_DARK } from "@/utils/cardStyle";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Check, Crown } from "lucide-react-native";
@@ -237,22 +238,15 @@ const styles = StyleSheet.create({
   themeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF',
     borderRadius: 16,
     padding: 14,
     gap: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
-    borderWidth: 2,
-    borderColor: 'transparent',
+    ...GLASS,
+    borderWidth: 2, // même épaisseur que l'état sélectionné : pas de saut de layout
   },
   themeRowDark: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
+    borderWidth: 2,
   },
   themeIcon: {
     width: 56,

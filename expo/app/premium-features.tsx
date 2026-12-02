@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useRef } from 'react';
+﻿import { GLASS, GLASS_DARK } from "@/utils/cardStyle";
+import React, { useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -261,19 +262,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
-    backgroundColor: '#FFF',
     borderRadius: 20,
     padding: 18,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 8,
-    elevation: 3,
+    ...GLASS,
   },
   cardDark: {
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    shadowOpacity: 0,
-    elevation: 0,
+    ...GLASS_DARK,
   },
   iconWrap: {
     width: 48,

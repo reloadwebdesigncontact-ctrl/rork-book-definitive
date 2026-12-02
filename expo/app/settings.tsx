@@ -1,4 +1,5 @@
-﻿import { Image } from "expo-image";
+﻿import { GLASS, GLASS_DARK } from "@/utils/cardStyle";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Globe, Moon, Sun, Palette, Scale, ChevronRight, Info, Crown, Sparkles, Smartphone, Clock } from "lucide-react-native";
@@ -763,20 +764,12 @@ const styles = StyleSheet.create({
     gap: 24,
   },
   section: {
-    backgroundColor: "#FFF",
     borderRadius: 16,
     padding: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    ...GLASS,
   },
   sectionDark: {
-    backgroundColor: "rgba(255, 255, 255, 0.07)",
-    shadowOpacity: 0,
-    elevation: 0,
-    borderWidth: 0,
+    ...GLASS_DARK,
   },
   sectionHeader: {
     flexDirection: "row",

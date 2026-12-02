@@ -1,4 +1,5 @@
-﻿import { Image } from "expo-image";
+﻿import { GLASS, GLASS_DARK } from "@/utils/cardStyle";
+import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -1360,20 +1361,13 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   bookCard: {
-    backgroundColor: "#FFF",
     borderRadius: 16,
     padding: 16,
     marginBottom: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    ...GLASS,
   },
   bookCardDark: {
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
   },
   coverImage: {
     width: "100%",
@@ -1410,14 +1404,9 @@ const styles = StyleSheet.create({
     color: "#E0E0E0",
   },
   summaryCard: {
-    backgroundColor: "#FFF",
     borderRadius: 16,
     padding: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    ...GLASS,
   },
   summaryHeader: {
     flexDirection: "row",
@@ -1465,9 +1454,7 @@ const styles = StyleSheet.create({
     color: "#FFF",
   },
   summaryCardDark: {
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
   },
   summaryTitle: {
     fontSize: 22,
@@ -1490,18 +1477,11 @@ const styles = StyleSheet.create({
     marginTop: 20,
     padding: 18,
     borderRadius: 20,
-    backgroundColor: "#FFF",
     gap: 14,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    elevation: 6,
+    ...GLASS,
   },
   actionsSectionDark: {
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
   },
   actionsSectionHeader: {
     gap: 6,
@@ -1768,20 +1748,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   selectionCard: {
-    backgroundColor: "#FFF",
     borderRadius: 16,
     padding: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
     gap: 20,
+    ...GLASS,
   },
   selectionCardDark: {
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
   },
   selectionTitle: {
     fontSize: 22,

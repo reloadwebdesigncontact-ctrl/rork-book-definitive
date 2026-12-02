@@ -1,4 +1,5 @@
-﻿import { Image } from "expo-image";
+﻿import { GLASS, GLASS_DARK } from "@/utils/cardStyle";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { X, Type, Minus, Plus } from "lucide-react-native";
@@ -451,17 +452,11 @@ const fStyles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 16,
-    backgroundColor: "#FFF",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
     gap: 14,
+    ...GLASS,
   },
   textSizerBarDark: {
-    backgroundColor: "rgba(30, 30, 30, 0.95)",
-    shadowOpacity: 0.2,
+    ...GLASS_DARK,
   },
   stepButton: {
     width: 38,

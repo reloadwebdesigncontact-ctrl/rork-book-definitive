@@ -1,4 +1,5 @@
-﻿import { Image } from "expo-image";
+﻿import { GLASS, GLASS_DARK } from "@/utils/cardStyle";
+import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -868,22 +869,15 @@ const styles = StyleSheet.create({
   userInfoCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 12,
     marginTop: 24,
     gap: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    ...GLASS,
   },
   userInfoCardDark: {
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
   },
   userAvatar: {
     width: 40,

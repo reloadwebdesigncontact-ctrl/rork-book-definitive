@@ -1,4 +1,5 @@
-﻿import { Image } from "expo-image";
+﻿import { GLASS, GLASS_DARK } from "@/utils/cardStyle";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ArrowLeft, BookOpen, Clock, Trash2, User } from "lucide-react-native";
@@ -311,12 +312,10 @@ const styles = StyleSheet.create({
   listContent: { padding: 16, gap: 12, paddingBottom: 40 },
   historyItem: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#FFF',
     borderRadius: 16, padding: 12, gap: 12,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06, shadowRadius: 8, elevation: 3,
+    ...GLASS,
   },
-  historyItemDark: { backgroundColor: 'rgba(255,255,255,0.08)', elevation: 0, shadowOpacity: 0 },
+  historyItemDark: { ...GLASS_DARK },
   historyCoverWrap: {
     borderRadius: 10,
     overflow: 'hidden',
@@ -349,12 +348,10 @@ const styles = StyleSheet.create({
   detailContent: { padding: 16, gap: 16, paddingBottom: 40 },
   detailCard: {
     flexDirection: 'row', gap: 16,
-    backgroundColor: '#FFF',
     borderRadius: 20, padding: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08, shadowRadius: 12, elevation: 4,
+    ...GLASS,
   },
-  detailCardDark: { backgroundColor: 'rgba(255,255,255,0.08)', elevation: 0, shadowOpacity: 0 },
+  detailCardDark: { ...GLASS_DARK },
   detailCover: { width: 90, height: 120, borderRadius: 10 },
   detailCoverPlaceholder: {
     width: 90, height: 120, borderRadius: 10,
@@ -369,13 +366,11 @@ const styles = StyleSheet.create({
   detailDate: { fontSize: 12, color: '#BDBDBD' },
   detailDateDark: { color: '#666' },
   summaryCard: {
-    backgroundColor: '#FFF',
     borderRadius: 20, padding: 20,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06, shadowRadius: 12, elevation: 3,
     gap: 12,
+    ...GLASS,
   },
-  summaryCardDark: { backgroundColor: 'rgba(255,255,255,0.08)', elevation: 0, shadowOpacity: 0 },
+  summaryCardDark: { ...GLASS_DARK },
   summaryLabel: { fontSize: 13, fontWeight: '700' as const, textTransform: 'uppercase', letterSpacing: 1 },
   summaryText: { fontSize: 15, color: '#4E342E', lineHeight: 24 },
   summaryTextDark: { color: '#E0E0E0' },

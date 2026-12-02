@@ -1,4 +1,5 @@
-﻿import * as Haptics from "expo-haptics";
+﻿import { GLASS, GLASS_DARK } from "@/utils/cardStyle";
+import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowLeft, CheckCircle2, Crown, HelpCircle, Loader2, Sparkles, XCircle } from "lucide-react-native";
@@ -890,19 +891,12 @@ const styles = StyleSheet.create({
   messageCard: {
     borderRadius: 20,
     padding: 24,
-    backgroundColor: "#FFF",
     alignItems: "center",
     gap: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
+    ...GLASS,
   },
   messageCardDark: {
-    backgroundColor: "rgba(255,255,255,0.07)",
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
   },
   messageTitle: {
     fontSize: 18,
@@ -937,19 +931,12 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 26,
     paddingTop: 22,
-    backgroundColor: "#FFF",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 6,
     minHeight: 160,
     justifyContent: "center",
+    ...GLASS,
   },
   questionCardDark: {
-    backgroundColor: "rgba(255,255,255,0.08)",
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
   },
   questionLabel: {
     flexDirection: "row",
