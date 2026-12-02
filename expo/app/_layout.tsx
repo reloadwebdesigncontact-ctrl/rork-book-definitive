@@ -22,7 +22,7 @@ const queryClient = new QueryClient();
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerBackTitle: "Retour" }}>
+    <Stack screenOptions={{ headerBackTitle: "Retour", animation: "slide_from_right" }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="scan" options={{ headerShown: false }} />
       <Stack.Screen name="summary" options={{ headerShown: false }} />

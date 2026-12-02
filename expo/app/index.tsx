@@ -407,11 +407,18 @@ export default function HomeScreen() {
               style={styles.scanButton}
             >
               <LinearGradient
-                colors={colors.gradient}
+                // verre teinté : couleur du thème à ~80 % pour laisser deviner le fond
+                colors={colors.gradient.map((c) => `${c}CC`) as unknown as readonly [string, string, string]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.buttonGradient}
               >
+                {/* reflet spéculaire en haut du verre */}
+                <LinearGradient
+                  colors={["rgba(255,255,255,0.45)", "rgba(255,255,255,0)"]}
+                  style={styles.glassShine}
+                  pointerEvents="none"
+                />
                 <Animated.View style={{ opacity: buttonGlow.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }), transform: [{ scale: buttonGlow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
                   <Camera size={28} color="#FFF" strokeWidth={2.5} />
                 </Animated.View>
@@ -718,11 +725,20 @@ const styles = StyleSheet.create({
   scanButton: {
     borderRadius: 16,
     overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.6)",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 20,
+    elevation: 0, // Android : une elevation sous un fond translucide dessine une ombre grise dedans
+  },
+  glassShine: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: "50%",
   },
   buttonGradient: {
     flexDirection: "row",

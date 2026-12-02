@@ -19,6 +19,7 @@ import { useSubscription } from "@/contexts/SubscriptionContext";
 import { APP_THEMES, AppTheme } from "@/constants/appThemes";
 import { resolveThemeIcon } from "@/utils/themeIcon";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
+import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { Paywall } from "@/components/Paywall";
 import * as Haptics from "expo-haptics";
 import { AppText } from "@/components/AppText";
@@ -116,7 +117,7 @@ export default function ThemePickerScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
         >
-          {THEMES.map((theme) => {
+          {THEMES.map((theme, index) => {
             const palette = APP_THEMES[theme];
             const isSelected = appTheme === theme;
             const isPremiumTheme = PREMIUM_THEMES.has(theme);
@@ -126,14 +127,14 @@ export default function ThemePickerScreen() {
               : THEME_LABELS[theme].en;
 
             return (
+              <Reanimated.View key={theme} entering={FadeInDown.delay(Math.min(index, 10) * 40).springify().damping(16)}>
               <Pressable
-                key={theme}
                 onPress={() => handleSelect(theme)}
                 style={({ pressed }) => [
                   styles.themeRow,
                   isDarkMode && styles.themeRowDark,
                   isSelected && { borderColor: palette.primary, borderWidth: 2 },
-                  pressed && { opacity: 0.85 },
+                  pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
                   isLocked && { opacity: 0.75 },
                 ]}
               >
@@ -187,6 +188,7 @@ export default function ThemePickerScreen() {
                   <View style={[styles.emptyCircle, { borderColor: isDarkMode ? '#555' : '#DDD' }]} />
                 )}
               </Pressable>
+              </Reanimated.View>
             );
           })}
 

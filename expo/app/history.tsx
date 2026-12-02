@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
+import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AppText } from "@/components/AppText";
@@ -158,7 +159,7 @@ export default function HistoryScreen() {
             showsVerticalScrollIndicator={false}
           >
             {/* Cover + info */}
-            <View style={[styles.detailCard, isDarkMode && styles.detailCardDark]}>
+            <Reanimated.View entering={FadeInDown.springify().damping(16)} style={[styles.detailCard, isDarkMode && styles.detailCardDark]}>
               <HistoryCover
                 uri={selectedEntry.coverUrl}
                 title={selectedEntry.title}
@@ -182,18 +183,18 @@ export default function HistoryScreen() {
                   </AppText>
                 </View>
               </View>
-            </View>
+            </Reanimated.View>
 
             {/* Summary */}
             {selectedEntry.summary ? (
-              <View style={[styles.summaryCard, isDarkMode && styles.summaryCardDark]}>
+              <Reanimated.View entering={FadeInDown.delay(120).springify().damping(16)} style={[styles.summaryCard, isDarkMode && styles.summaryCardDark]}>
                 <AppText style={[styles.summaryLabel, { color: colors.primary }]}>
                   {language === 'fr' ? 'Résumé' : 'Summary'}
                 </AppText>
                 <AppText style={[styles.summaryText, isDarkMode && styles.summaryTextDark]}>
                   {selectedEntry.summary}
                 </AppText>
-              </View>
+              </Reanimated.View>
             ) : (
               <View style={[styles.summaryCard, isDarkMode && styles.summaryCardDark]}>
                 <AppText style={[styles.summaryText, isDarkMode && styles.summaryTextDark, { textAlign: 'center', opacity: 0.5 }]}>
@@ -254,10 +255,12 @@ export default function HistoryScreen() {
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
+            renderItem={({ item, index }) => (
+              // cascade plafonnée à 8 éléments pour ne pas faire attendre en bas de liste
+              <Reanimated.View entering={FadeInDown.delay(Math.min(index, 8) * 60).springify().damping(16)}>
               <Pressable
                 onPress={() => { setSelectedEntry(item); }}
-                style={[styles.historyItem, isDarkMode && styles.historyItemDark]}
+                style={({ pressed }) => [styles.historyItem, isDarkMode && styles.historyItemDark, pressed && styles.pressed]}
               >
                 <HistoryCover key={item.id} uri={item.coverUrl} title={item.title} size={64} colors={colors} />
                 <View style={styles.historyInfo}>
@@ -279,6 +282,7 @@ export default function HistoryScreen() {
                   <Trash2 size={16} color="#EF4444" strokeWidth={2} />
                 </Pressable>
               </Pressable>
+              </Reanimated.View>
             )}
           />
         )}
@@ -371,6 +375,7 @@ const styles = StyleSheet.create({
     ...GLASS,
   },
   summaryCardDark: { ...GLASS_DARK },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
   summaryLabel: { fontSize: 13, fontWeight: '700' as const, textTransform: 'uppercase', letterSpacing: 1 },
   summaryText: { fontSize: 15, color: '#4E342E', lineHeight: 24 },
   summaryTextDark: { color: '#E0E0E0' },
