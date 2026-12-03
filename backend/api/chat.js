@@ -1,3 +1,5 @@
+import { createSign } from 'node:crypto';
+
 // ============================================================
 // Summshine — Backend Proxy API
 // OWASP Top 10 mitigations applied:
@@ -18,7 +20,8 @@ const IP_RATE_LIMIT_MAX        = 15;     // 15 req/min par IP
 const TOKEN_RATE_LIMIT_MAX     = 60;     // 60 req/min pour tout le token (toutes IPs)
 const MAX_BODY_SIZE_BYTES      = 5 * 1024 * 1024;  // 5 MB
 const MAX_IMAGE_BASE64_SIZE    = 4 * 1024 * 1024;  // 4 MB par image
-const ALLOWED_MODELS           = new Set(['gpt-4o-mini', 'gpt-4o']);
+// l'app n'utilise que gpt-4o-mini : refuser gpt-4o limite le coût si le token est extrait de l'APK
+const ALLOWED_MODELS           = new Set(['gpt-4o-mini']);
 const MAX_TOKENS_LIMIT         = 4096;
 const MAX_MESSAGES             = 10;
 const MAX_TEXT_CONTENT_LENGTH  = 20_000;
@@ -51,6 +54,70 @@ function checkRateLimit(map, key, max) {
   return false;
 }
 
+// ── Play Integrity ──────────────────────────────────────────
+// Le token x-api-token est lisible dans l'APK : Play Integrity prouve que la requête vient
+// de la vraie app installée depuis Google Play, sur un appareil non modifié.
+// INTEGRITY_MODE : off (défaut) | monitor (vérifie et journalise, ne bloque pas) | enforce (bloque)
+const PACKAGE_NAME          = 'app.coverscan';
+const INTEGRITY_MAX_AGE_MS  = 5 * 60_000;
+const usedIntegrityRequests = new Map(); // anti-rejeu : requestId -> date d'usage
+let googleAccessToken = null;            // { value, exp } mis en cache entre requêtes
+
+async function getGoogleAccessToken() {
+  if (googleAccessToken && googleAccessToken.exp - 60_000 > Date.now()) return googleAccessToken.value;
+  const sa = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON || 'null');
+  if (!sa?.client_email || !sa?.private_key) throw new Error('GOOGLE_SERVICE_ACCOUNT_JSON not configured');
+  const now = Math.floor(Date.now() / 1000);
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/playintegrity',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now,
+    exp: now + 3600,
+  })}`;
+  const signature = createSign('RSA-SHA256').update(unsigned).sign(sa.private_key, 'base64url');
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: `${unsigned}.${signature}`,
+    }),
+  });
+  if (!r.ok) throw new Error(`Google OAuth ${r.status}`);
+  const d = await r.json();
+  googleAccessToken = { value: d.access_token, exp: Date.now() + d.expires_in * 1000 };
+  return d.access_token;
+}
+
+/** Retourne null si la requête vient de l'app authentique, sinon la raison du refus. */
+async function checkIntegrity(req) {
+  const token     = req.headers['x-integrity-token'];
+  const requestId = req.headers['x-integrity-request'];
+  if (typeof token !== 'string' || typeof requestId !== 'string') return 'missing';
+  if (token.length > 20_000 || requestId.length > 100) return 'malformed';
+  if (usedIntegrityRequests.has(requestId)) return 'replay';
+
+  const r = await fetch(`https://playintegrity.googleapis.com/v1/${PACKAGE_NAME}:decodeIntegrityToken`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${await getGoogleAccessToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ integrity_token: token }),
+  });
+  if (!r.ok) return `decode-${r.status}`;
+  const p = (await r.json()).tokenPayloadExternal;
+  const details = p?.requestDetails;
+
+  if (details?.requestPackageName !== PACKAGE_NAME) return 'package';
+  if (details?.requestHash !== requestId) return 'request-mismatch';
+  if (!(Math.abs(Date.now() - Number(details?.timestampMillis)) <= INTEGRITY_MAX_AGE_MS)) return 'stale';
+  if (p?.appIntegrity?.appRecognitionVerdict !== 'PLAY_RECOGNIZED') return 'app-not-recognized';
+  if (!p?.deviceIntegrity?.deviceRecognitionVerdict?.includes('MEETS_DEVICE_INTEGRITY')) return 'device';
+
+  usedIntegrityRequests.set(requestId, Date.now());
+  return null;
+}
+
 // Nettoyage périodique des maps
 setInterval(() => {
   const now = Date.now();
@@ -59,6 +126,9 @@ setInterval(() => {
     for (const [key, val] of map.entries()) {
       if (now - val.windowStart > cutoff) map.delete(key);
     }
+  }
+  for (const [id, usedAt] of usedIntegrityRequests.entries()) {
+    if (now - usedAt > INTEGRITY_MAX_AGE_MS) usedIntegrityRequests.delete(id);
   }
 }, RATE_LIMIT_WINDOW_MS * 5);
 
@@ -112,7 +182,7 @@ export default async function handler(req, res) {
   // Protection réelle = token x-api-token requis sur chaque requête
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-token');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-token, x-integrity-token, x-integrity-request');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
 
@@ -150,6 +220,23 @@ export default async function handler(req, res) {
   const tokenKey = clientToken ? clientToken.slice(-8) : 'none'; // on stocke seulement les 8 derniers chars
   if (checkRateLimit(tokRateLimitMap, tokenKey, TOKEN_RATE_LIMIT_MAX)) {
     return res.status(429).json({ error: 'Service overloaded. Please try again later.' });
+  }
+
+  // ── Play Integrity (après le rate limit : un abus ne doit pas épuiser le quota Google) ──
+  const integrityMode = process.env.INTEGRITY_MODE || 'off';
+  if (integrityMode !== 'off') {
+    let reason;
+    try {
+      reason = await checkIntegrity(req);
+    } catch (error) {
+      // en enforce on refuse aussi si Google est injoignable (fail-closed)
+      reason = 'check-error';
+      console.error('[Backend] Integrity check error:', error?.message);
+    }
+    if (reason) {
+      console.warn('[Backend] Integrity failed:', reason);
+      if (integrityMode === 'enforce') return res.status(403).json({ error: 'Forbidden' });
+    }
   }
 
   // ── Body size check (A03) ───────────────────────────────────

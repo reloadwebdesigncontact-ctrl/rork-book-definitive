@@ -50,3 +50,6 @@ core
 node_modules
 .expo
 export-test/
+
+# secrets locaux
+.env

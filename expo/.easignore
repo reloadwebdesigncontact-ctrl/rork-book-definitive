@@ -31,3 +31,7 @@ coverage/
 *.pem
 .env.local
 .env.*.local
+
+# Dossiers natifs locaux obsolètes : EAS les régénère depuis app.json + plugins
+android/
+ios/

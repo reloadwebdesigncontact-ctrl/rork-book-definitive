@@ -1,4 +1,26 @@
+import * as AppIntegrity from '@expo/app-integrity';
+import { Platform } from 'react-native';
 import { logger } from './logger';
+
+// Play Integrity : prouve au serveur que la requête vient de la vraie app Google Play.
+const CLOUD_PROJECT_NUMBER = process.env.EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_NUMBER || "";
+let integrityProvider: Promise<void> | null = null;
+
+async function getIntegrityHeaders(): Promise<Record<string, string>> {
+  if (Platform.OS !== 'android' || !CLOUD_PROJECT_NUMBER) return {};
+  try {
+    integrityProvider ??= AppIntegrity.prepareIntegrityTokenProviderAsync(CLOUD_PROJECT_NUMBER);
+    await integrityProvider;
+    // identifiant unique par requête : le serveur le compare au verdict et refuse les rejeux
+    const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const token = await AppIntegrity.requestIntegrityCheckAsync(requestId);
+    return { "x-integrity-token": token, "x-integrity-request": requestId };
+  } catch (error) {
+    integrityProvider = null; // provider expiré ou Play indisponible : nouvelle préparation au prochain appel
+    logger.warn("[Integrity] token unavailable", error);
+    return {}; // le serveur décide (monitor : laisse passer, enforce : refuse)
+  }
+}
 
 const MODEL = "gpt-4o-mini";
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL
@@ -86,6 +108,7 @@ async function callOpenAIApi(
       headers: {
         "Content-Type": "application/json",
         ...(API_SECRET_TOKEN && { "x-api-token": API_SECRET_TOKEN }),
+        ...(await getIntegrityHeaders()),
       },
       body: JSON.stringify({
         model: MODEL,
