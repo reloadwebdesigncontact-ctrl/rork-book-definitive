@@ -751,19 +751,12 @@ const styles = StyleSheet.create({
   },
   themeButton: {},
   themeButtonInner: {
-    backgroundColor: "#FFF",
     borderRadius: 12,
     padding: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
+    ...GLASS,
   },
   themeButtonInnerDark: {
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
-    elevation: 0,
-    shadowOpacity: 0,
+    ...GLASS_DARK,
   },
   modalOverlay: {
     flex: 1,

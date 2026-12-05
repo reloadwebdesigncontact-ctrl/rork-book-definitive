@@ -198,30 +198,62 @@ class IdeeDuJourWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        // Bitmap dégradé arrondi pour le fond du widget
+        // Liquid glass : un widget ne peut pas flouter le fond d'écran, on simule le verre
+        // avec une teinte translucide + reflet en haut + liseré clair.
+        private fun drawGlassEdges(canvas: Canvas, w: Int, h: Int, radius: Float, shineAlpha: Int, strokeColor: Int) {
+            val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
+            val shine = Paint(Paint.ANTI_ALIAS_FLAG)
+            shine.shader = LinearGradient(
+                0f, 0f, 0f, h * 0.5f,
+                Color.argb(shineAlpha, 255, 255, 255), Color.TRANSPARENT,
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(rect, radius, radius, shine)
+
+            val stroke = Paint(Paint.ANTI_ALIAS_FLAG)
+            stroke.style = Paint.Style.STROKE
+            stroke.strokeWidth = (2f * w / 320f).coerceAtLeast(1f)
+            stroke.color = strokeColor
+            val inset = stroke.strokeWidth / 2f
+            rect.inset(inset, inset)
+            canvas.drawRoundRect(rect, radius - inset, radius - inset, stroke)
+        }
+
+        // Fond du widget : verre teinté aux couleurs du thème (~80 % d'opacité)
         private fun makeGradientBitmap(w: Int, h: Int, c0: Int, c1: Int, c2: Int): Bitmap {
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val glassAlpha = 0xCC
             paint.shader = LinearGradient(
                 0f, 0f, w.toFloat(), h.toFloat(),
-                intArrayOf(c0, c1, c2),
+                intArrayOf(
+                    withAlpha(c0, glassAlpha),
+                    withAlpha(c1, glassAlpha),
+                    withAlpha(c2, glassAlpha)
+                ),
                 floatArrayOf(0f, 0.5f, 1f),
                 Shader.TileMode.CLAMP
             )
             val radius = (20 * w / 320f)
             canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, radius, paint)
+            drawGlassEdges(canvas, w, h, radius, 0x59, 0x99FFFFFF.toInt())
             return bmp
         }
 
-        // Bitmap blanc semi-transparent arrondi pour le bloc citation
+        private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (alpha shl 24)
+
+        // Bloc citation : verre clair (texte sombre dessus, donc opacité suffisante pour rester lisible)
         private fun makeCardBitmap(w: Int, h: Int): Bitmap {
-            val bmp = Bitmap.createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+            val cw = w.coerceAtLeast(1)
+            val ch = h.coerceAtLeast(1)
+            val bmp = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            paint.color = 0xCCFFFFFF.toInt()
-            val radius = (16 * w / 320f)
-            canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, radius, paint)
+            paint.color = 0xA6FFFFFF.toInt()
+            val radius = (16 * cw / 320f)
+            canvas.drawRoundRect(RectF(0f, 0f, cw.toFloat(), ch.toFloat()), radius, radius, paint)
+            drawGlassEdges(canvas, cw, ch, radius, 0x66, 0xD9FFFFFF.toInt())
             return bmp
         }
 
