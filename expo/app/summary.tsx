@@ -823,7 +823,7 @@ return (
                 <Animated.View style={{ transform: [{ scale: optionScale1 }] }}>
                   <Pressable
                     onPress={() => {
-                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
                       handleSelectSummaryType('normal');
                     }}
                     onPressIn={() => {
@@ -858,7 +858,7 @@ return (
                 <Animated.View style={{ transform: [{ scale: optionScale2 }] }}>
                   <Pressable
                     onPress={() => {
-                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
                       handleSelectSummaryType('chapter');
                     }}
                     onPressIn={() => {
@@ -1167,6 +1167,9 @@ return (
                         end={{ x: 1, y: 1 }}
                         style={[styles.squareCardGradient, isDarkMode && styles.squareCardGradientDark]}
                       >
+                        <View style={[styles.premiumPillBadge, styles.betaPill, { backgroundColor: colors.primary }]}>
+                          <AppText style={styles.premiumPillText}>Bêta</AppText>
+                        </View>
                         <View style={[styles.squareCardIconWrap, { backgroundColor: `${colors.primary}20` }]}>
                           <Volume2 size={22} color={colors.primary} />
                         </View>
@@ -1498,6 +1501,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 20,
+  },
+  betaPill: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
   },
   premiumPillText: {
     fontSize: 10,

@@ -45,6 +45,8 @@ export default function RootLayout() {
 
   const [fontsLoaded, fontError] = useFonts({
     'Baloo2-SemiBold': require('@expo-google-fonts/baloo-2/600SemiBold/Baloo2_600SemiBold.ttf'),
+    'Quicksand-Medium': require('@expo-google-fonts/quicksand/500Medium/Quicksand_500Medium.ttf'),
+    'Quicksand-Bold': require('@expo-google-fonts/quicksand/700Bold/Quicksand_700Bold.ttf'),
   });
 
   useEffect(() => {

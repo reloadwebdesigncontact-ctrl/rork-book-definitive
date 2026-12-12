@@ -236,19 +236,20 @@ const styles = StyleSheet.create({
   },
   titleTop: {
     fontSize: 28,
-    fontWeight: '600' as const,
+    fontFamily: 'Quicksand-Bold', // pas de fontWeight : sur Android il peut faire ignorer la police
     color: '#3E2723',
     letterSpacing: -0.3,
   },
   titleTopDark: { color: '#DDD' },
   titleBottom: {
     fontSize: 40,
-    fontWeight: '900' as const,
+    fontFamily: 'Quicksand-Bold',
     letterSpacing: -1,
     marginTop: -4,
   },
   titleDesc: {
     fontSize: 14,
+    fontFamily: 'Quicksand-Medium',
     color: '#8D6E63',
     marginTop: 8,
     lineHeight: 20,
@@ -283,12 +284,13 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 16,
-    fontWeight: '700' as const,
+    fontFamily: 'Quicksand-Bold',
     color: '#3E2723',
   },
   cardTitleDark: { color: '#FFF' },
   cardDesc: {
     fontSize: 13,
+    fontFamily: 'Quicksand-Medium',
     color: '#8D6E63',
     lineHeight: 18,
   },
@@ -311,7 +313,7 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     fontSize: 16,
-    fontWeight: '700' as const,
+    fontFamily: 'Quicksand-Bold',
     color: '#FFF',
   },
 });
